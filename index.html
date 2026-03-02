@@ -172,11 +172,12 @@ canvas{image-rendering:pixelated;}
 
   /* PAGE */
   .page{padding:12px 10px 90px;max-width:100%;}
-  .page-wide{padding:12px 10px 90px;}
+  .page-wide{padding:12px 10px 90px;width:100%;max-width:100%;}
 
   /* 週ビュー: 縦積みレイアウト */
-  .week-wrap{flex-direction:column;gap:10px;}
-  .week-right{min-width:0;width:100%;}
+  .week-wrap{flex-direction:column;gap:10px;width:100%;}
+  .week-left{width:100%;flex:none;}
+  .week-right{min-width:0;width:100%;flex:none;}
   .week-range{font-size:11px;}
   .wbody{max-height:55vh;overflow-x:hidden;}
   .wgrid{overflow:hidden;}
