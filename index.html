@@ -177,11 +177,16 @@ canvas{image-rendering:pixelated;}
   /* 週ビュー: 縦積みレイアウト */
   .week-wrap{flex-direction:column;gap:10px;}
   .week-right{min-width:0;width:100%;}
-  .week-range{font-size:12px;}
-  .wbody{max-height:55vh;}
-  .wday-num{width:22px;height:22px;font-size:11px;}
+  .week-range{font-size:11px;}
+  .wbody{max-height:55vh;overflow-x:hidden;}
+  .wgrid{overflow:hidden;}
+  .wday-num{width:20px;height:20px;font-size:10px;}
   .wday-name{font-size:9px;}
-  .whour{font-size:9px;padding:2px 3px 0;}
+  .whdr-time{min-width:32px;max-width:32px;}
+  .whour{font-size:9px;padding:2px 2px 0;min-width:32px;max-width:32px;}
+  .wcol{min-width:0;}
+  .wslot{height:44px;}
+  .whour{height:44px;}
 
   /* カレンダー: コンパクト */
   #pg-cal{padding:10px 8px 80px;max-width:100%!important;}
@@ -465,7 +470,7 @@ const EV_COLS = ['#5ba8a0','#e87060','#6090d0','#a060c0','#e8a020','#60b060','#c
 const DNAMES = ['日','月','火','水','木','金','土'];
 const MNAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
 const CELL_H = 56;
-const TW = 44;
+const TW = window.innerWidth <= 600 ? 32 : 44;
 const HOURS = Array.from({length:13},(_,i)=>i+9);
 const SLOTS = [];
 for(let i=0;i<13*4;i++){const h=Math.floor(i/4)+9,m=(i%4)*15;SLOTS.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));}
@@ -712,12 +717,14 @@ function nextWeek(){const d=new Date(S.weekBase);d.setDate(d.getDate()+7);S.week
 function goToday(){S.weekBase=new Date();renderWeek();}
 
 function renderWeek(){
+  const TW_=window.innerWidth<=600?32:44;
+  const CELL_H_=window.innerWidth<=600?44:56;
   const now=new Date(),td=fmt(now),nowH=now.getHours()+now.getMinutes()/60;
   const wds=weekDates(S.weekBase);
   const hols={};[...new Set(wds.map(d=>d.getFullYear()))].forEach(y=>Object.assign(hols,holidays(y)));
   const m0=wds[0],m6=wds[6];
   el('wrange').textContent=(m0.getMonth()+1)+'/'+m0.getDate()+' (月) 〜 '+(m6.getMonth()+1)+'/'+m6.getDate()+' (日)';
-  const gcols=TW+'px repeat(7,1fr)';
+  const gcols=TW_+'px repeat(7,1fr)';
   // Header
   const whdr=el('whdr');whdr.style.gridTemplateColumns=gcols;
   whdr.innerHTML='<div class="whdr-time"></div>'+wds.map((d,i)=>{
@@ -732,18 +739,18 @@ function renderWeek(){
   let timecol='<div>';
   HOURS.forEach(h=>{
     const isNow=nowH>=h&&nowH<h+1;
-    timecol+=`<div class="whour" style="height:${CELL_H}px${isNow?';color:var(--red)':''}">${isNow?now.getHours()+':'+pad(now.getMinutes()):h+':00'}</div>`;
+    timecol+=`<div class="whour" style="height:${CELL_H_}px${isNow?';color:var(--red)':''}">${isNow?now.getHours()+':'+pad(now.getMinutes()):h+':00'}</div>`;
   });
   timecol+='</div>';
   let daycols='';
   wds.forEach(d=>{
     const ds=fmt(d),dayEvs=S.events.filter(e=>e.date===ds);
-    const ntp=(ds===td&&nowH>=9&&nowH<=21)?(nowH-9)*CELL_H:null;
+    const ntp=(ds===td&&nowH>=9&&nowH<=21)?(nowH-9)*CELL_H_:null;
     daycols+=`<div class="wcol" data-date="${ds}">`;
-    HOURS.forEach(h=>daycols+=`<div class="wslot" style="height:${CELL_H}px" onclick="openEv('${ds}',${h},null)"></div>`);
+    HOURS.forEach(h=>daycols+=`<div class="wslot" style="height:${CELL_H_}px" onclick="openEv('${ds}',${h},null)"></div>`);
     dayEvs.forEach(ev=>{
       const sf=parseT(ev.start),ef=parseT(ev.end);
-      const top=(sf-9)*CELL_H,ht=Math.max((ef-sf)*CELL_H-2,18);
+      const top=(sf-9)*CELL_H_,ht=Math.max((ef-sf)*CELL_H_-2,18);
       const col=EV_COLS[ev.color||0];
       daycols+=`<div class="ev-blk" style="top:${top+1}px;height:${ht}px;background:${col}ee;border-left:4px solid ${col};opacity:${ev.done?.45:1}" onclick="openEv(null,null,${ev.id});event.stopPropagation()">
         <div class="ev-ttl" style="text-decoration:${ev.done?'line-through':'none'}">${ev.done?'✓ ':''}${esc(ev.title)}</div>
@@ -758,7 +765,7 @@ function renderWeek(){
     dayTaskBlocks.forEach((t,ti)=>{
       const sf=parseT(t.timeStart),ef=t.timeEnd?parseT(t.timeEnd):sf+1;
       if(sf<9||sf>21)return;
-      const top=(sf-9)*CELL_H,ht=Math.max((ef-sf)*CELL_H-2,20);
+      const top=(sf-9)*CELL_H_,ht=Math.max((ef-sf)*CELL_H_-2,20);
       const col=PRI[t.priority].dot;
       const isSchd=(t.schedDates||[]).includes(ds)&&t.startDate!==ds;
       const offset=ti*2;
