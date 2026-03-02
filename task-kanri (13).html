@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="TaskKanri"/>
+<meta name="theme-color" content="#5ba8a0"/>
+<title>TaskKanri 🐦</title>
+<style>
+:root{--teal:#5ba8a0;--teal-lt:#e8f4f3;--red:#e85c4a;--bg:#f7f9f9;--white:#fff;--border:#eaeef0;--text:#1e2a2a;--muted:#94a8a8;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);font-family:system-ui,-apple-system,'Noto Sans JP',sans-serif;color:var(--text);}
+button,input,select,textarea{font-family:inherit;cursor:pointer;}
+input,select,textarea{cursor:text;}
+.nav{background:#fff;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 20px;height:56px;position:sticky;top:0;z-index:100;}
+.nav-title{font-size:1.25rem;font-weight:800;color:var(--teal);}
+.nav-tabs{display:flex;gap:4px;}
+.tab-btn{padding:6px 14px;border-radius:99px;border:none;background:none;font-size:13px;font-weight:500;color:var(--muted);}
+.tab-btn.active{background:var(--teal-lt);color:var(--teal);font-weight:700;}
+.page{display:none;padding:18px 16px 80px;max-width:680px;margin:0 auto;}
+.page.show{display:block;}
+.page-wide{display:none;padding:18px 16px 80px;}
+.page-wide.show{display:block;}
+
+/* BIRD */
+.bird-card{background:#fff;border-radius:16px;padding:16px;margin-bottom:14px;border:1px solid var(--border);}
+.bird-inner{display:flex;align-items:center;gap:14px;margin-bottom:10px;}
+canvas{image-rendering:pixelated;}
+.bird-info{flex:1;}
+.bird-name{font-size:1.1rem;font-weight:700;margin-bottom:3px;}
+.bird-desc{font-size:12px;color:var(--muted);margin-bottom:6px;}
+.xp-bg{background:#eee;border-radius:99px;height:6px;overflow:hidden;margin-bottom:3px;}
+.xp-fill{height:6px;border-radius:99px;transition:width .4s;}
+.xp-lbl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);}
+.roadmap{display:flex;align-items:center;margin-top:8px;}
+.rm-dot{width:20px;height:20px;border-radius:50%;border:2px solid #ddd;background:#f5f5f5;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;}
+.rm-line{height:2px;flex:1;background:#e0e0e0;}
+.rm-line.done{background:var(--teal);}
+.rm-lbls{display:flex;align-items:center;margin-top:3px;}
+.rm-l{font-size:9px;color:var(--muted);width:20px;text-align:center;flex-shrink:0;}
+.rm-sp{flex:1;}
+
+/* STATS */
+.stats{display:flex;gap:8px;margin-bottom:12px;}
+.stat{flex:1;background:#fff;border-radius:12px;padding:10px;border:1px solid var(--border);text-align:center;}
+.stat-n{font-size:1.4rem;font-weight:700;}
+.stat-l{font-size:11px;color:var(--muted);}
+
+/* FORM */
+.add-form{background:#fff;border-radius:14px;padding:12px;margin-bottom:12px;border:1px solid var(--border);}
+.row{display:flex;gap:8px;margin-bottom:8px;}
+.row:last-child{margin-bottom:0;}
+.fi{flex:1;padding:9px 11px;border:1.5px solid var(--border);border-radius:9px;font-size:14px;outline:none;}
+.fi:focus{border-color:var(--teal);}
+.fs{padding:9px 8px;border:1.5px solid var(--border);border-radius:9px;font-size:13px;outline:none;background:#fff;}
+.btn-add{padding:9px 16px;background:var(--teal);color:#fff;border:none;border-radius:9px;font-size:14px;font-weight:700;white-space:nowrap;}
+.filter-bar{display:flex;gap:6px;margin-bottom:10px;}
+
+/* TASK */
+.task{background:#fff;border-radius:12px;padding:11px 13px;margin-bottom:7px;border:1px solid var(--border);}
+.task-main{display:flex;align-items:center;gap:9px;}
+.tdot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.tw{flex:1;min-width:0;}
+.tt{font-size:14px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tm{font-size:11px;color:var(--muted);margin-top:1px;}
+.txp{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;}
+.tchk{width:24px;height:24px;border-radius:50%;border:2px solid #ddd;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.tchk.done{border-color:var(--teal);background:var(--teal);color:#fff;}
+.tdel{background:none;border:none;color:#ccc;font-size:16px;padding:0 3px;flex-shrink:0;}
+.tdel:hover{color:var(--red);}
+.hp{padding-top:7px;}
+.hp-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;}
+.hp-bar{background:#f0f0f0;border-radius:99px;height:8px;overflow:hidden;}
+.hp-fill{height:8px;border-radius:99px;transition:width .3s;}
+.hp-ctrl{display:flex;align-items:center;gap:4px;}
+.hp-btn{padding:1px 7px;border:1px solid var(--border);border-radius:6px;background:#f8f8f8;font-size:12px;font-weight:700;}
+
+/* WEEK */
+.week-wrap{display:flex;gap:14px;align-items:flex-start;}
+.week-left{flex:7;min-width:0;}
+.week-right{flex:3;min-width:170px;}
+.week-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-nav{padding:4px 10px;border:1.5px solid var(--border);border-radius:8px;background:#f8f8f8;font-size:18px;font-weight:700;color:var(--muted);}
+.week-range{font-size:14px;font-weight:700;}
+.wgrid{background:#fff;border-radius:14px;border:1px solid var(--border);overflow:hidden;}
+.whdr{display:grid;border-bottom:1px solid var(--border);}
+.whdr-time{background:var(--teal-lt);}
+.wday-hdr{text-align:center;padding:7px 2px;background:var(--teal-lt);border-left:1px solid var(--border);}
+.wday-name{font-size:10px;font-weight:700;color:var(--teal);}
+.wday-num{width:28px;height:28px;border-radius:50%;margin:2px auto 0;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;}
+.wday-num.today{background:var(--teal);color:#fff;}
+.wbody{overflow-y:auto;max-height:62vh;}
+.wbgrid{display:grid;}
+.whour{height:56px;border-top:1px solid var(--border);display:flex;align-items:flex-start;justify-content:flex-end;padding:2px 5px 0;font-size:11px;font-weight:600;color:var(--muted);}
+.wcol{border-left:1px solid var(--border);position:relative;}
+.wslot{height:56px;border-top:1px solid #f0f0f0;}
+.wslot:hover{background:var(--teal-lt);cursor:pointer;}
+.ev-blk{position:absolute;left:2px;right:2px;border-radius:7px;padding:3px 6px;overflow:hidden;cursor:pointer;z-index:2;}
+.ev-ttl{font-size:11px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ev-t{font-size:10px;color:rgba(255,255,255,.85);}
+.now-line{position:absolute;left:0;right:0;pointer-events:none;z-index:10;display:flex;align-items:center;}
+.now-dot{width:8px;height:8px;border-radius:50%;background:#e83030;flex-shrink:0;margin-left:-4px;}
+.now-bar{flex:1;height:2px;background:#e83030;opacity:.85;}
+.up-bar{border-top:2px solid #e8f4f3;background:#f8fffe;padding:7px 12px;display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.up-chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 9px;cursor:pointer;}
+
+/* STICKY */
+.stk-title{font-size:14px;font-weight:700;color:var(--teal);margin-bottom:8px;display:flex;align-items:center;}
+.stk-inp{background:#fffde7;border-radius:10px;padding:10px;margin-bottom:10px;border:1px solid #f0e060;}
+.stk-sel{width:100%;padding:5px 6px;border:1px solid #e0d840;border-radius:6px;font-size:11px;outline:none;margin-bottom:6px;background:#fffff0;color:#555;}
+.stk-row{display:flex;gap:4px;}
+.stk-fi{flex:1;padding:5px 7px;border:1px solid #e0d840;border-radius:6px;font-size:11px;outline:none;background:#fffff0;color:#333;}
+.stk-add{padding:5px 10px;background:#f0d020;border:none;border-radius:6px;font-weight:700;font-size:13px;}
+.stk-list{display:flex;flex-direction:column;gap:7px;}
+.stk-item{border-radius:8px;padding:8px 10px;border:1px solid #e8e0a0;display:flex;align-items:flex-start;gap:6px;}
+.stk-chk{width:16px;height:16px;border-radius:3px;border:2px solid #ccc;background:#fff;flex-shrink:0;cursor:pointer;margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;font-weight:700;}
+.stk-txt{flex:1;font-size:12px;line-height:1.4;color:#333;word-break:break-word;}
+.stk-del{background:none;border:none;color:#ccc;font-size:13px;cursor:pointer;padding:0;}
+
+/* CALENDAR */
+.cal-hdr{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px;}
+.cal-month{font-size:1.1rem;font-weight:700;}
+.cal-table{width:100%;border-collapse:separate;border-spacing:3px;}
+.cal-th{text-align:center;font-size:13px;font-weight:700;color:var(--muted);padding:8px 2px;}
+.cal-cell{height:100px;background:#fff;border-radius:9px;border:1px solid var(--border);padding:5px;cursor:pointer;vertical-align:top;width:calc(100%/7);}
+.cal-cell:hover{border-color:var(--teal);}
+.cal-cell.today{border:2px solid var(--teal);}
+.cal-cell.other{background:#f8f9f9;opacity:.55;}
+.cal-date{font-size:14px;font-weight:700;margin-bottom:4px;}
+.cal-dot-row{display:flex;align-items:center;gap:4px;font-size:11px;margin-bottom:3px;overflow:hidden;}
+.cal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.cal-dtxt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.detail{background:#fff;border-radius:12px;padding:12px;border:1px solid var(--border);margin-top:10px;}
+/* 今月タスク一覧 */
+.month-tasks{background:#fff;border-radius:14px;border:1px solid var(--border);padding:14px;margin-top:14px;}
+.month-tasks-title{font-size:14px;font-weight:700;color:var(--teal);margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.mtask-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid var(--border);margin-bottom:6px;background:var(--bg);}
+.mtask-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0;}
+.mtask-info{flex:1;min-width:0;}
+.mtask-text{font-size:13px;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.mtask-date{font-size:11px;color:var(--muted);margin-top:2px;}
+.mtask-sched{display:flex;align-items:center;gap:4px;flex-shrink:0;}
+.mtask-chip{display:inline-flex;align-items:center;gap:4px;border-radius:99px;padding:3px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.mtask-set-btn{padding:4px 10px;border:1.5px solid var(--border);border-radius:8px;background:#f8f8f8;font-size:11px;font-weight:700;color:var(--muted);white-space:nowrap;}
+.mtask-set-btn:hover{border-color:var(--teal);color:var(--teal);}
+
+/* TASK EDIT MODAL */
+.edit-pri-btn{display:flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;border:1.5px solid var(--border);background:#f8f8f8;font-size:13px;font-weight:600;cursor:pointer;flex:1;justify-content:center;}
+.edit-pri-btn.sel{border-width:2px;}
+.edit-memo{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;resize:none;font-family:inherit;}
+.edit-memo:focus{border-color:var(--teal);}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200;display:none;align-items:center;justify-content:center;}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:20px;width:min(430px,92vw);box-shadow:0 8px 40px rgba(0,0,0,.2);max-height:90vh;overflow-y:auto;}
+.modal-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.modal-ttl{font-size:15px;font-weight:700;color:var(--teal);}
+.modal-x{background:none;border:none;font-size:20px;color:#aaa;}
+.mlbl{font-size:11px;font-weight:700;color:var(--muted);display:block;margin-bottom:4px;margin-top:8px;}
+.mi{width:100%;padding:9px 11px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;color:var(--text);}
+.mi:focus{border-color:var(--teal);}
+
+/* ── RESPONSIVE (スマホ対応) ───────────────────── */
+@media(max-width:600px){
+  /* NAV */
+  .nav{padding:0 12px;height:52px;}
+  .nav-title{font-size:1rem;}
+  .tab-btn{padding:5px 10px;font-size:12px;}
+
+  /* PAGE */
+  .page{padding:12px 10px 90px;max-width:100%;}
+  .page-wide{padding:12px 10px 90px;}
+
+  /* 週ビュー: 縦積みレイアウト */
+  .week-wrap{flex-direction:column;gap:10px;}
+  .week-right{min-width:0;width:100%;}
+  .week-range{font-size:12px;}
+  .wbody{max-height:55vh;}
+  .wday-num{width:22px;height:22px;font-size:11px;}
+  .wday-name{font-size:9px;}
+  .whour{font-size:9px;padding:2px 3px 0;}
+
+  /* カレンダー: コンパクト */
+  #pg-cal{padding:10px 8px 80px;max-width:100%!important;}
+  .cal-cell{height:64px;padding:3px;}
+  .cal-date{font-size:12px;margin-bottom:2px;}
+  .cal-dot-row{font-size:8px;gap:2px;}
+  .cal-dot{width:5px;height:5px;}
+  .cal-dtxt{display:none;} /* スマホでは文字非表示、ドットのみ */
+  .cal-th{font-size:11px;padding:5px 2px;}
+  .cal-hdr{margin-bottom:8px;}
+  .cal-month{font-size:1rem;}
+
+  /* 今月タスク一覧 */
+  .mtask-item{flex-wrap:wrap;gap:6px;}
+  .mtask-sched{width:100%;justify-content:flex-end;}
+  .mtask-set-btn{font-size:12px;padding:5px 12px;}
+
+  /* タスクカード */
+  .txp{display:none;} /* XPバッジをスマホでは非表示 */
+  .tt{font-size:13px;}
+
+  /* タスク追加フォーム */
+  .add-form .row{flex-wrap:wrap;}
+  .add-form .row span{display:none;} /* 「開始」「期限」ラベル非表示 */
+
+  /* モーダル */
+  .modal{border-radius:12px 12px 0 0;position:fixed;bottom:0;left:0;right:0;width:100%;max-height:85vh;border-radius:16px 16px 0 0;}
+  .overlay.open{align-items:flex-end;}
+
+  .sp-hide{display:none;}
+  /* ボトムナビ風の余白 */
+  body::after{content:'';display:block;height:60px;}
+}
+
+/* iPhone ホーム画面追加時（standalone PWA風） */
+@media(display-mode:standalone){
+  .nav{padding-top:env(safe-area-inset-top);}
+}
+.m3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px;}
+.mcols{display:flex;gap:6px;margin-top:8px;margin-bottom:2px;}
+.mcol{width:22px;height:22px;border-radius:50%;border:3px solid transparent;cursor:pointer;}
+.mcol.sel{border-color:#222;}
+.mact{display:flex;gap:8px;margin-top:12px;}
+.mbtn{padding:9px 14px;border-radius:8px;font-weight:700;font-size:13px;border:1.5px solid var(--border);background:#f8f8f8;color:var(--muted);}
+.mbtn.danger{border-color:var(--red);background:#fff;color:var(--red);}
+.mbtn.primary{flex:1;background:var(--teal);color:#fff;border-color:var(--teal);}
+</style>
+</head>
+<body>
+<nav class="nav">
+  <div class="nav-title">🐦 TaskKanri</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="showTab('tasks')">タスク</button>
+    <button class="tab-btn" onclick="showTab('week')">週ビュー</button>
+    <button class="tab-btn" onclick="showTab('cal')">カレンダー</button>
+  </div>
+</nav>
+
+<!-- スマホ用ボトムナビ -->
+<div id="bottom-nav" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);z-index:100;padding:6px 0 calc(6px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;">
+  <button onclick="showTab('tasks')" id="bn-tasks" style="flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:10px;font-weight:600;color:var(--teal)">
+    <span style="font-size:20px">✅</span>タスク
+  </button>
+  <button onclick="showTab('week')" id="bn-week" style="flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:10px;font-weight:600;color:var(--muted)">
+    <span style="font-size:20px">📅</span>週ビュー
+  </button>
+  <button onclick="showTab('cal')" id="bn-cal" style="flex:1;border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;font-size:10px;font-weight:600;color:var(--muted)">
+    <span style="font-size:20px">🗓</span>カレンダー
+  </button>
+</div>
+
+<div id="pg-tasks" class="page">
+  <div class="bird-card">
+    <div class="bird-inner">
+      <canvas id="bcanvas" width="108" height="72"></canvas>
+      <div class="bird-info">
+        <div class="bird-name" id="bname">たまご</div>
+        <div class="bird-desc" id="bdesc">タスクをこなして孵化させよう！</div>
+        <div class="xp-bg"><div class="xp-fill" id="xpfill" style="width:0%;background:var(--teal)"></div></div>
+        <div class="xp-lbl"><span id="xpcur">0 XP</span><span id="xpnxt">あと150XP</span></div>
+      </div>
+    </div>
+    <div class="roadmap" id="roadmap"></div>
+    <div class="rm-lbls" id="rmlbls"></div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-n" id="s-all" style="color:var(--teal)">0</div><div class="stat-l">全タスク</div></div>
+    <div class="stat"><div class="stat-n" id="s-todo" style="color:var(--red)">0</div><div class="stat-l">未完了</div></div>
+    <div class="stat"><div class="stat-n" id="s-done" style="color:#7ab8b0">0</div><div class="stat-l">完了済</div></div>
+  </div>
+
+  <div class="add-form">
+    <div class="row">
+      <input class="fi" id="ntxt" placeholder="新しいタスク..." onkeydown="if(event.key==='Enter')addTask()"/>
+      <select class="fs" id="npri">
+        <option value="high">🔴 高</option>
+        <option value="medium" selected>🟡 中</option>
+        <option value="low">🔵 低</option>
+      </select>
+    </div>
+    <div class="row">
+      <span style="font-size:11px;color:var(--muted);align-self:center;white-space:nowrap">開始</span>
+      <input type="date" class="fi" id="nstart" placeholder="開始日"/>
+      <span style="font-size:11px;color:var(--muted);align-self:center;white-space:nowrap">期限</span>
+      <input type="date" class="fi" id="nend" placeholder="期限"/>
+    </div>
+    <div class="row" style="align-items:center">
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap">🕐 時間</span>
+      <select class="fs" id="ntime-s" style="flex:1"><option value="">未設定</option></select>
+      <span style="font-size:11px;color:var(--muted)">〜</span>
+      <select class="fs" id="ntime-e" style="flex:1"><option value="">未設定</option></select>
+      <span style="font-size:11px;color:var(--muted);white-space:nowrap" class="sp-hide">※開始日に表示</span>
+      <button class="btn-add" onclick="addTask()">追加</button>
+    </div>
+  </div>
+
+  <div class="filter-bar">
+    <button class="tab-btn active" id="fb-all" onclick="setFilter('all')">すべて</button>
+    <button class="tab-btn" id="fb-todo" onclick="setFilter('todo')">未完了</button>
+    <button class="tab-btn" id="fb-done" onclick="setFilter('done')">完了</button>
+  </div>
+
+  <div id="task-list"></div>
+</div>
+
+<div id="pg-week" class="page-wide">
+  <div class="week-wrap">
+    <div class="week-left">
+      <div class="week-nav">
+        <div style="display:flex;gap:6px">
+          <button class="cal-nav" onclick="prevWeek()">‹</button>
+          <button class="cal-nav" onclick="nextWeek()">›</button>
+          <button class="cal-nav" style="font-size:12px;padding:4px 12px" onclick="goToday()">今日</button>
+        </div>
+        <span class="week-range" id="wrange"></span>
+        <button class="btn-add" onclick="openEv(null,null,null)">+ 予定</button>
+      </div>
+      <div class="wgrid">
+        <div class="whdr" id="whdr"></div>
+        <div class="wbody"><div class="wbgrid" id="wbody"></div></div>
+        <div id="upbar" style="display:none" class="up-bar">
+          <span style="font-size:10px;font-weight:700;color:var(--teal)">この後の予定:</span>
+          <div id="upchips"></div>
+        </div>
+      </div>
+    </div>
+    <div class="week-right">
+      <div class="stk-title">📌 本日のTodo <span id="stk-cnt" style="font-size:10px;color:var(--muted);font-weight:400;margin-left:auto">0件</span></div>
+      <div class="stk-inp">
+        <select class="stk-sel" id="stk-tsel" onchange="stkFromTask(this.value)"><option value="">タスクから追加...</option></select>
+        <div class="stk-row">
+          <input class="stk-fi" id="stk-fi" placeholder="自由入力..." onkeydown="if(event.key==='Enter')addSticky()"/>
+          <button class="stk-add" onclick="addSticky()">+</button>
+        </div>
+      </div>
+      <div class="stk-list" id="stk-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="pg-cal" class="page" style="max-width:1400px;padding:18px 24px 80px;">
+  <div class="cal-hdr">
+    <button class="cal-nav" onclick="prevMonth()">‹</button>
+    <span class="cal-month" id="cal-lbl"></span>
+    <button class="cal-nav" onclick="nextMonth()">›</button>
+  </div>
+  <table class="cal-table" id="cal-table"></table>
+  <div id="cal-detail" style="display:none" class="detail"></div>
+  <div class="month-tasks" id="month-tasks-panel">
+    <div class="month-tasks-title">
+      <span>📋 今月のタスク一覧</span>
+      <span id="month-task-count" style="font-size:11px;color:var(--muted);font-weight:400"></span>
+    </div>
+    <div id="month-task-list"></div>
+  </div>
+</div>
+
+<!-- EVENT MODAL -->
+<div class="overlay" id="ev-modal">
+  <div class="modal">
+    <div class="modal-hdr">
+      <span class="modal-ttl" id="ev-modal-ttl">予定を追加</span>
+      <button class="modal-x" onclick="closeEv()">✕</button>
+    </div>
+    <label class="mlbl">タスクから選ぶ</label>
+    <select class="mi" id="ev-task" onchange="evFromTask(this.value)"></select>
+    <label class="mlbl">タイトル</label>
+    <input class="mi" id="ev-ttl" placeholder="タイトル..." onkeydown="if(event.key==='Enter')saveEv()"/>
+    <div class="m3">
+      <div><label class="mlbl">日付</label><input type="date" class="mi" id="ev-date"/></div>
+      <div><label class="mlbl">開始</label><select class="mi" id="ev-s"></select></div>
+      <div><label class="mlbl">終了</label><select class="mi" id="ev-e"></select></div>
+    </div>
+    <label class="mlbl">カラー</label>
+    <div class="mcols" id="ev-cols"></div>
+    <label class="mlbl">メモ</label>
+    <textarea class="mi" id="ev-memo" rows="2" placeholder="メモ..." style="resize:none"></textarea>
+    <div class="mact">
+      <button class="mbtn danger" id="ev-del" style="display:none" onclick="delEv()">削除</button>
+      <button class="mbtn" id="ev-done" style="display:none" onclick="togEvDone()">完了</button>
+      <button class="mbtn primary" onclick="saveEv()" id="ev-save">追加</button>
+    </div>
+  </div>
+</div>
+
+<!-- TASK EDIT MODAL -->
+<div class="overlay" id="task-edit-modal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-hdr">
+      <span class="modal-ttl">✏️ タスクを編集</span>
+      <button class="modal-x" onclick="closeTaskEdit()">✕</button>
+    </div>
+    <label class="mlbl">タスク名</label>
+    <input class="mi" id="te-text" placeholder="タスク名..."/>
+    <label class="mlbl">優先度</label>
+    <div style="display:flex;gap:6px;margin-bottom:2px">
+      <button class="edit-pri-btn" id="te-pri-high" onclick="setEditPri('high')" style="color:#e85c4a">🔴 高</button>
+      <button class="edit-pri-btn" id="te-pri-medium" onclick="setEditPri('medium')" style="color:#5ba8a0">🟡 中</button>
+      <button class="edit-pri-btn" id="te-pri-low" onclick="setEditPri('low')" style="color:#a0b8c0">🔵 低</button>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px">
+      <div><label class="mlbl">開始日</label><input type="date" class="mi" id="te-start"/></div>
+      <div><label class="mlbl">期限</label><input type="date" class="mi" id="te-end"/></div>
+    </div>
+    <label class="mlbl" style="margin-top:8px">🕐 時間（週ビューに表示）</label>
+    <div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;align-items:center">
+      <select class="mi" id="te-time-s" style="margin:0"><option value="">未設定</option></select>
+      <span style="color:var(--muted);font-size:13px;text-align:center">〜</span>
+      <select class="mi" id="te-time-e" style="margin:0"><option value="">未設定</option></select>
+    </div>
+    <div style="margin-top:10px">
+      <label class="mlbl">📅 実施日</label>
+      <button class="mbtn" id="te-open-sched" onclick="openSchedFromEdit()" style="width:100%;justify-content:center">実施日を設定・管理する</button>
+    </div>
+    <label class="mlbl" style="margin-top:10px">メモ</label>
+    <textarea class="edit-memo" id="te-memo" rows="2" placeholder="メモ（任意）..."></textarea>
+    <div class="mact" style="margin-top:14px">
+      <button class="mbtn danger" onclick="delTaskFromEdit()">削除</button>
+      <button class="mbtn primary" onclick="saveTaskEdit()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- SCHED DATE MODAL -->
+<div class="overlay" id="sched-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-hdr">
+      <span class="modal-ttl">📅 実施日を設定</span>
+      <button class="modal-x" onclick="closeSchedModal()">✕</button>
+    </div>
+    <div id="sched-task-name" style="font-size:13px;font-weight:600;color:var(--text);margin-bottom:12px;padding:8px 10px;background:var(--bg);border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+    <label class="mlbl">追加する日付</label>
+    <div style="display:flex;gap:6px;margin-bottom:10px">
+      <input type="date" class="mi" id="sched-date-input" style="flex:1;margin:0"/>
+      <button class="mbtn primary" style="white-space:nowrap;padding:8px 14px" onclick="addSchedDate()">＋追加</button>
+    </div>
+    <div id="sched-date-list" style="display:flex;flex-wrap:wrap;gap:6px;min-height:32px;margin-bottom:12px"></div>
+    <div class="mact" style="margin-top:4px">
+      <button class="mbtn" id="sched-close-btn" onclick="closeSchedModal()">閉じる</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+'use strict';
+// ── CONSTANTS ──────────────────────────────────
+const SK = 'tkv6';
+const XP_MAP = {high:50,medium:30,low:10};
+const STAGES = [
+  {id:'egg',    name:'たまご',    xp:0,    desc:'タスクをこなして孵化させよう！',color:'#5ba8a0'},
+  {id:'chick',  name:'ヒヨコ',    xp:150,  desc:'ぴよぴよ！もっと成長させよう！',color:'#e8a020'},
+  {id:'buncho', name:'文鳥',      xp:400,  desc:'りりしい文鳥に育った！',         color:'#607080'},
+  {id:'married',name:'お見合い中',xp:700,  desc:'パートナーを見つけた♡',         color:'#c06080'},
+  {id:'flyaway',name:'巣立ち',    xp:1000, desc:'また会おうね！',                  color:'#4090c0'},
+];
+const CYCLE_XP = 1150;
+const PRI = {high:{dot:'#e85c4a'},medium:{dot:'#5ba8a0'},low:{dot:'#a0b8c0'}};
+const EV_COLS = ['#5ba8a0','#e87060','#6090d0','#a060c0','#e8a020','#60b060','#c06080'];
+const DNAMES = ['日','月','火','水','木','金','土'];
+const MNAMES = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+const CELL_H = 56;
+const TW = 44;
+const HOURS = Array.from({length:13},(_,i)=>i+9);
+const SLOTS = [];
+for(let i=0;i<13*4;i++){const h=Math.floor(i/4)+9,m=(i%4)*15;SLOTS.push(String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'));}
+
+// ── PIXEL ART ──────────────────────────────────
+const FRAMES = {
+  egg:['....WW....','...WwwW...','..WwwwwW..','..WwwwwW..','...WwwW...','....WW....'],
+  chick:['..YYYY....','..YyYYYY..','..YYBBYY..','..YYoYYY..','..YYYYYY..','...YY.YY..'],
+  buncho:['...GGGG...','..GgggGG..','..GgBBgG..','..GgggGG..','...GGoO...','...GGGG...','..GG..GG..'],
+  married:['.GG..PP...','GgG.PpP...','GgBgPpBp..','GgggPppp..','..GoO.PoO.','..GG...PP.'],
+  flyaway:['..BBBB....','..BbbbBB..','..BbBBbB..','..BbbbBB..','...BBoO...','...BBBB...','..BB..BB..'],
+};
+const PC={'.':'',W:'#f5f5f5',w:'#ccc',Y:'#FFD700',y:'#e6a800',O:'#FF8C00',o:'#cc6600',B:'#111',G:'#3a3a3a',g:'#5a5a5a',P:'#ff88aa',p:'#cc5588',b:'#4444aa'};
+const PS=8;
+function drawBird(sid){
+  const c=document.getElementById('bcanvas'),ctx=c.getContext('2d');
+  const fr=FRAMES[sid]||FRAMES.egg;
+  const cols=Math.max(...fr.map(r=>r.length));
+  c.width=cols*PS; c.height=fr.length*PS;
+  ctx.clearRect(0,0,c.width,c.height);
+  fr.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    if(PC[ch]){ctx.fillStyle=PC[ch];ctx.fillRect(x*PS,y*PS,PS,PS);}
+  }));
+}
+
+// ── STATE ──────────────────────────────────────
+let S={
+  tasks:[
+    {id:1,text:'プロジェクト資料を作成する',priority:'high',startDate:'2026-02-20',deadline:'2026-03-10',done:false,progress:30},
+    {id:2,text:'チームミーティングの準備',priority:'medium',startDate:'2026-02-25',deadline:'2026-03-05',done:false,progress:0},
+    {id:3,text:'コードレビュー',priority:'low',deadline:'2026-03-15',done:false,progress:0},
+  ],
+  events:[],
+  stickies:[],
+  xp:0,
+  filter:'all',
+  weekBase:new Date(),
+  calY:new Date().getFullYear(),
+  calM:new Date().getMonth(),
+};
+let editEvId=null,editEvDone=false,currentTab='tasks';
+
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(SK)||'null');if(d){S.tasks=d.tasks||S.tasks;S.events=d.events||[];S.stickies=d.stickies||[];S.xp=d.xp||0;}}catch(e){}
+}
+function save(){
+  localStorage.setItem(SK,JSON.stringify({tasks:S.tasks,events:S.events,stickies:S.stickies,xp:S.xp}));
+}
+
+// ── HELPERS ────────────────────────────────────
+function today(){const d=new Date();return fmt(d);}
+function fmt(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function pad(n){return String(n).padStart(2,'0');}
+function parseT(s){const[h,m]=String(s).split(':').map(Number);return h+(m||0)/60;}
+function el(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+
+// ── HOLIDAYS ───────────────────────────────────
+function holidays(year){
+  const h={},add=(m,d,n)=>h[year+'-'+pad(m)+'-'+pad(d)]=n;
+  const nth=(y,m,dow,n)=>{let d=1,c=0;while(c<n){if(new Date(y,m-1,d).getDay()===dow)c++;if(c<n)d++;}return d;};
+  add(1,1,'元日');add(2,11,'建国');add(2,23,'天皇誕生日');
+  add(4,29,'昭和の日');add(5,3,'憲法記念日');add(5,4,'みどりの日');
+  add(5,5,'こどもの日');add(8,11,'山の日');add(11,3,'文化の日');add(11,23,'勤労感謝');
+  add(1,nth(year,1,1,2),'成人の日');add(7,nth(year,7,1,3),'海の日');
+  add(9,nth(year,9,1,3),'敬老の日');add(10,nth(year,10,1,2),'スポーツの日');
+  const sp=Math.floor(20.8431+0.242194*(year-1980)-Math.floor((year-1980)/4));add(3,sp,'春分の日');
+  const au=Math.floor(23.2488+0.242194*(year-1980)-Math.floor((year-1980)/4));add(9,au,'秋分の日');
+  return h;
+}
+
+// ── STAGE / BIRD ───────────────────────────────
+function stageInfo(){
+  const cyc=S.xp%CYCLE_XP;
+  let si=0;
+  for(let i=STAGES.length-1;i>=0;i--){if(cyc>=STAGES[i].xp){si=i;break;}}
+  const st=STAGES[si],nx=STAGES[si+1]||null;
+  const pct=nx?((cyc-st.xp)/(nx.xp-st.xp))*100:100;
+  return{st,si,nx,cyc,pct};
+}
+function renderBird(){
+  const{st,si,nx,cyc,pct}=stageInfo();
+  drawBird(st.id);
+  el('bname').textContent=st.name;el('bname').style.color=st.color;
+  el('bdesc').textContent=st.desc;
+  el('xpfill').style.width=pct+'%';el('xpfill').style.background=st.color;
+  el('xpcur').textContent=cyc+' XP';
+  el('xpnxt').textContent=nx?'あと'+(nx.xp-cyc)+'XP → '+nx.name:'🌟 巣立ち！';
+  // Roadmap
+  let rm='',rl='';
+  STAGES.forEach((s,i)=>{
+    const active=s.id===st.id,done2=si>i;
+    rm+=`<div class="rm-dot" style="${active?`border-color:${st.color};background:${st.color}22`:done2?'border-color:#b0d8d4;background:#e8f4f2':''}">
+      ${active?'●':done2?'✓':''}</div>`;
+    if(i<STAGES.length-1)rm+=`<div class="rm-line${si>i?' done':''}"></div>`;
+    rl+=`<div class="rm-l" style="${active?'color:'+st.color:''}">${s.name.slice(0,2)}</div>`;
+    if(i<STAGES.length-1)rl+='<div class="rm-sp"></div>';
+  });
+  el('roadmap').innerHTML=rm;el('rmlbls').innerHTML=rl;
+}
+
+// ── TASKS ──────────────────────────────────────
+function addTask(){
+  const txt=el('ntxt').value.trim();if(!txt)return;
+  S.tasks.unshift({id:Date.now(),text:txt,priority:el('npri').value,
+    startDate:el('nstart').value||'',deadline:el('nend').value||'',
+    timeStart:el('ntime-s').value||'',timeEnd:el('ntime-e').value||'',
+    done:false,progress:0});
+  el('ntxt').value='';el('nstart').value='';el('nend').value='';
+  el('ntime-s').value='';el('ntime-e').value='';
+  save();renderTasks();renderBird();
+}
+function delTask(id){S.tasks=S.tasks.filter(t=>t.id!==id);save();renderTasks();renderBird();}
+function toggleTask(id){
+  const t=S.tasks.find(t=>t.id===id);if(!t)return;
+  t.done=!t.done;
+  S.xp=Math.max(0,S.xp+(t.done?1:-1)*(XP_MAP[t.priority]||30));
+  save();renderTasks();renderBird();
+}
+function setProgress(id,v){
+  const t=S.tasks.find(t=>t.id===id);if(t){t.progress=Math.max(0,Math.min(100,v));save();renderTasks();}
+}
+// ── TASK EDIT MODAL ────────────────────────────
+let editTaskId = null;
+let editTaskPri = 'medium';
+
+function openTaskEdit(id) {
+  const t = S.tasks.find(t => t.id === id);
+  if (!t) return;
+  editTaskId = id;
+  editTaskPri = t.priority;
+  el('te-text').value = t.text;
+  el('te-start').value = t.startDate || '';
+  el('te-end').value = t.deadline || '';
+  // schedDatesはschedモーダルで管理
+  el('te-memo').value = t.memo || '';
+  setEditPri(t.priority);
+  // 時間セレクトを初期化してからセット
+  initTimeSelects('te-time-s','te-time-e');
+  el('te-time-s').value = t.timeStart || '';
+  el('te-time-e').value = t.timeEnd || '';
+  el('task-edit-modal').classList.add('open');
+}
+function closeTaskEdit() {
+  el('task-edit-modal').classList.remove('open');
+  editTaskId = null;
+}
+function setEditPri(pri) {
+  editTaskPri = pri;
+  ['high','medium','low'].forEach(p => {
+    const btn = el('te-pri-'+p);
+    const cols = {high:'#e85c4a',medium:'#5ba8a0',low:'#a0b8c0'};
+    btn.classList.toggle('sel', p === pri);
+    btn.style.borderColor = p === pri ? cols[p] : 'var(--border)';
+    btn.style.background = p === pri ? cols[p]+'18' : '#f8f8f8';
+  });
+}
+function saveTaskEdit() {
+  if (!editTaskId) return;
+  const t = S.tasks.find(t => t.id === editTaskId);
+  if (!t) return;
+  const oldPri = t.priority;
+  t.text = el('te-text').value.trim() || t.text;
+  t.priority = editTaskPri;
+  t.startDate = el('te-start').value || '';
+  t.deadline = el('te-end').value || '';
+  t.timeStart = el('te-time-s').value || '';
+  t.timeEnd = el('te-time-e').value || '';
+  // schedDatesはschedモーダルから管理
+  t.memo = el('te-memo').value || '';
+  // XP補正（完了済みタスクの優先度変更）
+  if (t.done && oldPri !== t.priority) {
+    S.xp = Math.max(0, S.xp - (XP_MAP[oldPri]||30) + (XP_MAP[t.priority]||30));
+  }
+  save(); closeTaskEdit(); renderTasks(); renderBird();
+  // 週ビューが開いていれば再描画
+  if(currentTab==='week') renderWeek();
+}
+function delTaskFromEdit() {
+  if (!editTaskId) return;
+  delTask(editTaskId);
+  closeTaskEdit();
+}
+
+function setFilter(f){
+  S.filter=f;
+  ['all','todo','done'].forEach(x=>el('fb-'+x).classList.toggle('active',x===f));
+  renderTasks();
+}
+function renderTasks(){
+  const td=today();
+  let list=S.tasks;
+  if(S.filter==='todo')list=list.filter(t=>!t.done);
+  if(S.filter==='done')list=list.filter(t=>t.done);
+  el('s-all').textContent=S.tasks.length;
+  el('s-todo').textContent=S.tasks.filter(t=>!t.done).length;
+  el('s-done').textContent=S.tasks.filter(t=>t.done).length;
+  if(!list.length){el('task-list').innerHTML='<div style="text-align:center;color:#ccc;padding:32px;font-size:14px">タスクなし</div>';return;}
+  el('task-list').innerHTML=list.map(t=>{
+    const pc=PRI[t.priority],xpv=XP_MAP[t.priority];
+    const over=t.deadline&&t.deadline<td&&!t.done;
+    const dl=t.deadline?Math.ceil((new Date(t.deadline)-new Date(td))/86400000):null;
+    let hcol='#5ba8a0',hst='';
+    if(dl!==null){if(dl<0){hcol='#e85c4a';hst=Math.abs(dl)+'日超過';}else if(dl===0){hcol='#e85c4a';hst='今日まで！';}else if(dl<=3){hcol='#e8a020';hst='あと'+dl+'日';}else hst='あと'+dl+'日';}
+    const meta=[t.startDate,t.startDate&&t.deadline?' → ':'',t.deadline].filter(Boolean).join('');
+    const schedBadge=(t.schedDates&&t.schedDates.length)?`<span style="font-size:10px;color:var(--teal);background:var(--teal-lt);padding:1px 6px;border-radius:99px;margin-left:6px">📅${t.schedDates.length}日</span>`:'';
+    const timeBadge=t.timeStart?`<span style="font-size:10px;color:#6090d0;background:#6090d018;padding:1px 6px;border-radius:99px;margin-left:4px">🕐${t.timeStart}${t.timeEnd?'-'+t.timeEnd:''}</span>`:'';
+    const memoBadge=t.memo?`<span style="font-size:10px;color:var(--muted);margin-left:6px" title="${esc(t.memo)}">📝</span>`:'';
+    return `<div class="task" style="cursor:pointer" onclick="openTaskEdit(${t.id})">
+      <div class="task-main">
+        <div class="tdot" style="background:${t.done?'#ddd':pc.dot};box-shadow:${t.done?'none':'0 0 0 3px '+pc.dot+'22'}"></div>
+        <div class="tw">
+          <div class="tt" style="color:${t.done?'#bbb':''};text-decoration:${t.done?'line-through':'none'}">${esc(t.text)}${schedBadge}${timeBadge}${memoBadge}</div>
+          ${meta?`<div class="tm" style="color:${over?'var(--red)':''}">${over?'⚠ ':''}${esc(meta)}</div>`:''}
+        </div>
+        <span class="txp" style="color:${pc.dot};background:${pc.dot}18">+${xpv}XP</span>
+        <button class="tchk${t.done?' done':''}" onclick="event.stopPropagation();toggleTask(${t.id})">${t.done?'✓':''}</button>
+        <button class="tdel" onclick="event.stopPropagation();delTask(${t.id})">✕</button>
+      </div>
+      ${t.deadline&&!t.done?`<div class="hp" onclick="event.stopPropagation()">
+        <div class="hp-row">
+          <span style="font-size:11px;color:var(--muted)">進捗</span>
+          <div class="hp-ctrl">
+            <button class="hp-btn" onclick="setProgress(${t.id},${t.progress-10})">−</button>
+            <span style="font-size:12px;font-weight:700;color:${hcol};min-width:36px;text-align:center">${t.progress}%</span>
+            <button class="hp-btn" onclick="setProgress(${t.id},${t.progress+10})">+</button>
+          </div>
+          <span style="font-size:11px;color:${hcol};font-weight:700">${hst}</span>
+        </div>
+        <div class="hp-bar"><div class="hp-fill" style="width:${t.progress}%;background:${hcol}"></div></div>
+      </div>`:''}
+    </div>`;
+  }).join('');
+}
+
+// ── WEEK ───────────────────────────────────────
+function weekDates(base){
+  const d=new Date(base),day=d.getDay();
+  d.setDate(d.getDate()-day+1);
+  return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return x;});
+}
+function prevWeek(){const d=new Date(S.weekBase);d.setDate(d.getDate()-7);S.weekBase=d;renderWeek();}
+function nextWeek(){const d=new Date(S.weekBase);d.setDate(d.getDate()+7);S.weekBase=d;renderWeek();}
+function goToday(){S.weekBase=new Date();renderWeek();}
+
+function renderWeek(){
+  const now=new Date(),td=fmt(now),nowH=now.getHours()+now.getMinutes()/60;
+  const wds=weekDates(S.weekBase);
+  const hols={};[...new Set(wds.map(d=>d.getFullYear()))].forEach(y=>Object.assign(hols,holidays(y)));
+  const m0=wds[0],m6=wds[6];
+  el('wrange').textContent=(m0.getMonth()+1)+'/'+m0.getDate()+' (月) 〜 '+(m6.getMonth()+1)+'/'+m6.getDate()+' (日)';
+  const gcols=TW+'px repeat(7,1fr)';
+  // Header
+  const whdr=el('whdr');whdr.style.gridTemplateColumns=gcols;
+  whdr.innerHTML='<div class="whdr-time"></div>'+wds.map((d,i)=>{
+    const ds=fmt(d),isT=ds===td,hol=hols[ds];
+    const sun=d.getDay()===0,sat=d.getDay()===6;
+    const col=hol?'var(--red)':sun?'var(--red)':sat?'#4090c0':'var(--teal)';
+    return `<div class="wday-hdr"><div class="wday-name" style="color:${col}">${DNAMES[d.getDay()]}${hol?'<br><small style="font-size:7px">'+esc(hol)+'</small>':''}</div>
+      <div class="wday-num${isT?' today':''}" style="${isT?'':'color:'+col}">${d.getDate()}</div></div>`;
+  }).join('');
+  // Body
+  const wbody=el('wbody');wbody.style.gridTemplateColumns=gcols;
+  let timecol='<div>';
+  HOURS.forEach(h=>{
+    const isNow=nowH>=h&&nowH<h+1;
+    timecol+=`<div class="whour" style="height:${CELL_H}px${isNow?';color:var(--red)':''}">${isNow?now.getHours()+':'+pad(now.getMinutes()):h+':00'}</div>`;
+  });
+  timecol+='</div>';
+  let daycols='';
+  wds.forEach(d=>{
+    const ds=fmt(d),dayEvs=S.events.filter(e=>e.date===ds);
+    const ntp=(ds===td&&nowH>=9&&nowH<=21)?(nowH-9)*CELL_H:null;
+    daycols+=`<div class="wcol" data-date="${ds}">`;
+    HOURS.forEach(h=>daycols+=`<div class="wslot" style="height:${CELL_H}px" onclick="openEv('${ds}',${h},null)"></div>`);
+    dayEvs.forEach(ev=>{
+      const sf=parseT(ev.start),ef=parseT(ev.end);
+      const top=(sf-9)*CELL_H,ht=Math.max((ef-sf)*CELL_H-2,18);
+      const col=EV_COLS[ev.color||0];
+      daycols+=`<div class="ev-blk" style="top:${top+1}px;height:${ht}px;background:${col}ee;border-left:4px solid ${col};opacity:${ev.done?.45:1}" onclick="openEv(null,null,${ev.id});event.stopPropagation()">
+        <div class="ev-ttl" style="text-decoration:${ev.done?'line-through':'none'}">${ev.done?'✓ ':''}${esc(ev.title)}</div>
+        <div class="ev-t">${ev.start}-${ev.end}</div></div>`;
+    });
+    // タスクブロック（時間設定済み：開始日 or 実施日にマッチ）
+    const dayTaskBlocks=S.tasks.filter(t=>{
+      if(!t.timeStart||t.done)return false;
+      // 開始日が今日か、実施日に今日が含まれるか
+      return t.startDate===ds||(t.schedDates||[]).includes(ds);
+    });
+    dayTaskBlocks.forEach((t,ti)=>{
+      const sf=parseT(t.timeStart),ef=t.timeEnd?parseT(t.timeEnd):sf+1;
+      if(sf<9||sf>21)return;
+      const top=(sf-9)*CELL_H,ht=Math.max((ef-sf)*CELL_H-2,20);
+      const col=PRI[t.priority].dot;
+      const isSchd=(t.schedDates||[]).includes(ds)&&t.startDate!==ds;
+      const offset=ti*2;
+      daycols+=`<div class="ev-blk" style="top:${top+1}px;height:${ht}px;left:${4+offset}px;right:${2+offset}px;background:${col}22;border:1px ${isSchd?'dashed':'solid'} ${col}88;border-left:4px solid ${col}" onclick="openTaskEdit(${t.id});event.stopPropagation()">
+        <div class="ev-ttl" style="color:${col};font-size:10px">${isSchd?'📅':'📋'} ${esc(t.text)}</div>
+        <div class="ev-t" style="color:${col}">${t.timeStart}${t.timeEnd?'-'+t.timeEnd:''}</div></div>`;
+    });
+    if(ntp!==null)daycols+=`<div class="now-line" style="top:${ntp}px"><div class="now-dot"></div><div class="now-bar"></div></div>`;
+    daycols+='</div>';
+  });
+  wbody.innerHTML=timecol+daycols;
+  // Upcoming
+  const up=S.events.filter(e=>e.date===td&&parseT(e.start)>nowH&&!e.done).sort((a,b)=>parseT(a.start)-parseT(b.start));
+  const upbar=el('upbar');
+  if(up.length){
+    upbar.style.display='flex';
+    el('upchips').innerHTML=up.map(ev=>{const col=EV_COLS[ev.color||0];
+      return `<div class="up-chip" style="background:${col}22;border:1px solid ${col}66" onclick="openEv(null,null,${ev.id})">
+        <div style="width:6px;height:6px;border-radius:50%;background:${col}"></div>
+        <span style="font-size:11px;font-weight:700;color:${col}">${ev.start} ${esc(ev.title)}</span></div>`;
+    }).join('');
+  }else{upbar.style.display='none';}
+  renderSticky();
+}
+
+// ── STICKIES ───────────────────────────────────
+function renderSticky(){
+  const sel=el('stk-tsel');
+  sel.innerHTML='<option value="">タスクから追加...</option>';
+  S.tasks.filter(t=>!t.done).forEach(t=>sel.add(new Option(t.text,t.id)));
+  el('stk-cnt').textContent=S.stickies.filter(s=>!s.done).length+'件';
+  const SC=['#fffde7','#fce4ec','#e8f5e9','#e3f2fd','#f3e5f5'];
+  const lst=el('stk-list');
+  if(!S.stickies.length){lst.innerHTML='<div style="color:#ccc;font-size:12px;text-align:center;padding:12px 0">今日のTodoを追加しよう</div>';return;}
+  lst.innerHTML=S.stickies.map((s,i)=>`
+    <div class="stk-item" style="background:${SC[i%5]};opacity:${s.done?.5:1}">
+      <div class="stk-chk" style="border-color:${s.done?'#5ba8a0':'#ccc'};background:${s.done?'#5ba8a0':'#fff'}" onclick="togSticky(${s.id})">${s.done?'✓':''}</div>
+      <span class="stk-txt" style="text-decoration:${s.done?'line-through':'none'}">${esc(s.text)}</span>
+      <button class="stk-del" onclick="delSticky(${s.id})">✕</button>
+    </div>`).join('');
+}
+function stkFromTask(v){if(v){const t=S.tasks.find(t=>String(t.id)===v);if(t)el('stk-fi').value=t.text;}else el('stk-fi').value='';}
+function addSticky(){const t=el('stk-fi').value.trim();if(!t)return;S.stickies.push({id:Date.now(),text:t,done:false});el('stk-fi').value='';el('stk-tsel').value='';save();renderSticky();}
+function togSticky(id){const s=S.stickies.find(s=>s.id===id);if(s){s.done=!s.done;save();renderSticky();}}
+function delSticky(id){S.stickies=S.stickies.filter(s=>s.id!==id);save();renderSticky();}
+
+// ── EVENT MODAL ────────────────────────────────
+function initEvModal(){
+  const es=el('ev-s'),ee=el('ev-e');
+  if(!es.options.length)SLOTS.forEach(s=>{es.add(new Option(s,s));ee.add(new Option(s,s));});
+  const cc=el('ev-cols');
+  if(!cc.children.length)EV_COLS.forEach((c,i)=>{
+    const b=document.createElement('div');b.className='mcol';b.style.background=c;b.dataset.i=i;
+    b.onclick=()=>{document.querySelectorAll('.mcol').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');};
+    cc.appendChild(b);
+  });
+}
+function getCol(){const btns=document.querySelectorAll('.mcol');for(let i=0;i<btns.length;i++)if(btns[i].classList.contains('sel'))return i;return 0;}
+function selCol(i){document.querySelectorAll('.mcol').forEach((b,j)=>b.classList.toggle('sel',j===i));}
+
+function openEv(dateStr,hour,evId){
+  initEvModal();
+  const sel=el('ev-task');sel.innerHTML='<option value="">カスタムで入力</option>';
+  S.tasks.filter(t=>!t.done).forEach(t=>sel.add(new Option(t.text,t.id)));
+  editEvId=null;editEvDone=false;
+  if(evId!=null){
+    const ev=S.events.find(e=>e.id===evId);if(!ev)return;
+    editEvId=ev.id;editEvDone=ev.done;
+    el('ev-modal-ttl').textContent='予定を編集';
+    el('ev-ttl').value=ev.title;el('ev-date').value=ev.date;el('ev-s').value=ev.start;el('ev-e').value=ev.end;
+    el('ev-task').value=ev.fromTask||'';el('ev-memo').value=ev.memo||'';
+    selCol(ev.color||0);
+    el('ev-del').style.display='';el('ev-done').style.display='';
+    el('ev-done').textContent=ev.done?'未完了に戻す':'完了';el('ev-save').textContent='保存';
+  }else{
+    el('ev-modal-ttl').textContent='予定を追加';
+    el('ev-ttl').value='';el('ev-date').value=dateStr||today();el('ev-memo').value='';el('ev-task').value='';
+    const sh=hour!=null?hour:10;el('ev-s').value=pad(sh)+':00';el('ev-e').value=pad(Math.min(sh+1,21))+':00';
+    selCol(0);el('ev-del').style.display='none';el('ev-done').style.display='none';el('ev-save').textContent='追加';
+  }
+  el('ev-modal').classList.add('open');
+}
+function closeEv(){el('ev-modal').classList.remove('open');}
+function evFromTask(v){if(v){const t=S.tasks.find(t=>String(t.id)===v);if(t)el('ev-ttl').value=t.text;}}
+function saveEv(){
+  const ttl=el('ev-ttl').value.trim();if(!ttl)return;
+  const ev={id:editEvId||Date.now(),title:ttl,date:el('ev-date').value,start:el('ev-s').value,end:el('ev-e').value,
+    color:getCol(),fromTask:el('ev-task').value,memo:el('ev-memo').value,done:editEvDone};
+  if(editEvId)S.events=S.events.map(e=>e.id===editEvId?ev:e);else S.events.push(ev);
+  save();closeEv();renderWeek();
+}
+function delEv(){if(!editEvId)return;S.events=S.events.filter(e=>e.id!==editEvId);save();closeEv();renderWeek();}
+function togEvDone(){if(!editEvId)return;const ev=S.events.find(e=>e.id===editEvId);if(ev){ev.done=!ev.done;editEvDone=ev.done;save();closeEv();renderWeek();}}
+
+// ── CALENDAR ───────────────────────────────────
+function prevMonth(){S.calM--;if(S.calM<0){S.calM=11;S.calY--;}renderCal();}
+function nextMonth(){S.calM++;if(S.calM>11){S.calM=0;S.calY++;}renderCal();}
+
+function renderCal(){
+  const{calY:y,calM:m}=S,td=today(),hols=holidays(y);
+  el('cal-lbl').textContent=y+'年 '+MNAMES[m];
+  const first=new Date(y,m,1).getDay(),dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+  let cells=[];
+  for(let i=first-1;i>=0;i--)cells.push({d:prev-i,m:m-1,y:m===0?y-1:y,o:true});
+  for(let d=1;d<=dim;d++)cells.push({d,m,y,o:false});
+  while(cells.length%7)cells.push({d:cells.length-dim-first+1,m:m+1,y:m===11?y+1:y,o:true});
+
+  // テーブル形式で曜日ヘッダーと日付を同一グリッドに
+  const DAY_COLORS=['var(--red)','var(--text)','var(--text)','var(--text)','var(--text)','var(--text)','#4090c0'];
+  let html='<thead><tr>'+DNAMES.map((d,i)=>
+    `<th class="cal-th" style="color:${DAY_COLORS[i]}">${d}</th>`
+  ).join('')+'</tr></thead><tbody>';
+
+  for(let row=0;row<cells.length/7;row++){
+    html+='<tr>';
+    for(let col=0;col<7;col++){
+      const c=cells[row*7+col];
+      const ds=c.y+'-'+pad(c.m+1)+'-'+pad(c.d);
+      const isT=ds===td,hol=!c.o?hols[ds]:null;
+      const dow=new Date(c.y,c.m,c.d).getDay();
+      const dcol=hol?'var(--red)':dow===0?'var(--red)':dow===6?'#4090c0':'var(--text)';
+      // カレンダー表示ルール:
+      // 1. 実施日(schedDates)に含まれる → ドット+タスク名
+      // 2. 期限最終日(deadline) → 🏁+タスク名
+      // 3. 期間中は表示しない（すっきり）
+      const dotItems=[];
+      if(!c.o){
+        S.tasks.forEach(t=>{
+          const bg=t.done?'#ccc':PRI[t.priority].dot;
+          const scheds=t.schedDates||[];
+          if(scheds.includes(ds)){
+            dotItems.push({text:t.text,bg,icon:'📅',bold:true,done:t.done});
+          } else if(t.deadline===ds){
+            dotItems.push({text:t.text,bg,icon:'🏁',bold:false,done:t.done});
+          }
+        });
+      }
+      const dots=dotItems.slice(0,4).map(item=>`<div class="cal-dot-row">
+        <div class="cal-dot" style="background:${item.bg}"></div>
+        <span class="cal-dtxt" style="color:${item.done?'#bbb':'inherit'};font-weight:${item.bold?700:400}">${item.icon} ${esc(item.text)}</span>
+      </div>`).join('');
+      html+=`<td class="cal-cell${isT?' today':''}${c.o?' other':''}" onclick="selCalDate('${ds}')">
+        <div class="cal-date" style="color:${c.o?'#bbb':dcol}">${c.d}${hol?'<br><small style="font-size:7px">'+esc(hol)+'</small>':''}</div>
+        ${dots}
+      </td>`;
+    }
+    html+='</tr>';
+  }
+  html+='</tbody>';
+  el('cal-table').innerHTML=html;
+  renderMonthTasks();
+}
+
+function selCalDate(ds){
+  // 実施日か期限日に関係するタスクのみ表示
+  const tasks=S.tasks.filter(t=>{
+    const scheds=t.schedDates||[];
+    return scheds.includes(ds) || t.deadline===ds;
+  });
+  const evs=S.events.filter(e=>e.date===ds);
+  const det=el('cal-detail');
+  if(!tasks.length&&!evs.length){det.style.display='none';return;}
+  det.style.display='block';
+  det.innerHTML=`<div style="font-size:13px;font-weight:700;color:var(--teal);margin-bottom:8px">${ds} のタスク・予定</div>`+
+    tasks.map(t=>{
+      const col=PRI[t.priority].dot;
+      const scheds=t.schedDates||[];
+      const isSchd=scheds.includes(ds);
+      const isDl=t.deadline===ds;
+      return`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">
+        <div class="tdot" style="background:${t.done?'#ddd':col}"></div>
+        <span style="flex:1;font-size:13px;color:${t.done?'#bbb':''};text-decoration:${t.done?'line-through':'none'}">
+          ${isSchd?'📅 ':''}${isDl&&!isSchd?'🏁 ':''}${esc(t.text)}
+          ${isDl?`<span style="font-size:10px;color:${col};font-weight:700;margin-left:4px">期限</span>`:''}
+        </span>
+        <button class="mtask-set-btn" onclick="event.stopPropagation();openSchedModal(${t.id})">📅 実施日</button>
+      </div>`;
+    }).join('')+
+    evs.map(e=>{const col=EV_COLS[e.color||0];return`<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border);cursor:pointer" onclick="openEv(null,null,${e.id})">
+      <div style="width:10px;height:10px;border-radius:50%;background:${col};flex-shrink:0"></div>
+      <span style="flex:1;font-size:13px">${e.start}-${e.end} ${esc(e.title)}</span></div>`;}).join('');
+}
+
+function renderMonthTasks(){
+  const{calY:y,calM:m}=S;
+  const mStart=y+'-'+pad(m+1)+'-01';
+  const mEnd=y+'-'+pad(m+1)+'-'+pad(new Date(y,m+1,0).getDate());
+  // 今月に締め切りor実施日があるタスク
+  const mTasks=S.tasks.filter(t=>{
+    const scheds=t.schedDates||[];
+    if(scheds.some(d=>d>=mStart&&d<=mEnd))return true;
+    if(t.deadline&&t.deadline>=mStart&&t.deadline<=mEnd)return true;
+    if(t.startDate&&t.startDate>=mStart&&t.startDate<=mEnd)return true;
+    return false;
+  });
+  el('month-task-count').textContent=mTasks.length+'件';
+  if(!mTasks.length){
+    el('month-task-list').innerHTML='<div style="color:#ccc;text-align:center;padding:16px;font-size:13px">今月のタスクなし</div>';
+    return;
+  }
+  el('month-task-list').innerHTML=mTasks.map(t=>{
+    const col=PRI[t.priority].dot;
+    const scheds=(t.schedDates||[]).filter(d=>d>=mStart&&d<=mEnd).sort();
+    return`<div class="mtask-item" style="opacity:${t.done?0.55:1}">
+      <div class="mtask-dot" style="background:${t.done?'#ccc':col};box-shadow:${t.done?'none':'0 0 0 3px '+col+'22'}"></div>
+      <div class="mtask-info">
+        <div class="mtask-text" style="text-decoration:${t.done?'line-through':'none'}">${esc(t.text)}</div>
+        <div class="mtask-date" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:3px;align-items:center">
+          ${t.deadline?`<span style="font-size:10px;color:var(--red);font-weight:600">🏁${t.deadline}</span>`:''}
+          ${scheds.map(d=>`<span style="font-size:10px;color:${col};background:${col}14;border:1px solid ${col}40;border-radius:99px;padding:1px 7px">📅${d}</span>`).join('')}
+        </div>
+      </div>
+      <div class="mtask-sched" style="flex-shrink:0">
+        <button class="mtask-set-btn" onclick="openSchedModal(${t.id})">📅 この日にやる</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// 実施日設定モーダル（複数日対応）
+let schedTaskId=null;
+let schedFromEdit=false;
+function openSchedModal(taskId, fromEdit=false){
+  schedTaskId=taskId;
+  schedFromEdit=fromEdit;
+  const t=S.tasks.find(t=>t.id===taskId);
+  if(!t)return;
+  if(!t.schedDates)t.schedDates=[];
+  el('sched-task-name').textContent=t.text;
+  el('sched-date-input').value=today();
+  // 閉じるボタンのテキストを変える
+  el('sched-close-btn').textContent=fromEdit?'← 編集に戻る':'閉じる';
+  renderSchedList();
+  el('sched-modal').classList.add('open');
+}
+function renderSchedList(){
+  const t=S.tasks.find(t=>t.id===schedTaskId);
+  if(!t)return;
+  const col=PRI[t.priority].dot;
+  const scheds=t.schedDates||[];
+  const lst=el('sched-date-list');
+  if(!scheds.length){
+    lst.innerHTML='<span style="font-size:12px;color:#ccc">まだ実施日が設定されていません</span>';
+    return;
+  }
+  lst.innerHTML=[...scheds].sort().map(d=>
+    `<div style="display:inline-flex;align-items:center;gap:5px;background:${col}14;border:1px solid ${col}40;border-radius:99px;padding:4px 10px">
+      <span style="font-size:12px;font-weight:600;color:${col}">📅 ${d}</span>
+      <button onclick="removeSchedDate('${d}')" style="background:none;border:none;color:#aaa;font-size:13px;cursor:pointer;padding:0;line-height:1">✕</button>
+    </div>`
+  ).join('');
+}
+function addSchedDate(){
+  const d=el('sched-date-input').value;
+  if(!d||!schedTaskId)return;
+  const t=S.tasks.find(t=>t.id===schedTaskId);
+  if(!t)return;
+  if(!t.schedDates)t.schedDates=[];
+  if(!t.schedDates.includes(d))t.schedDates.push(d);
+  save();renderSchedList();renderCal();
+}
+function removeSchedDate(d){
+  const t=S.tasks.find(t=>t.id===schedTaskId);
+  if(!t)return;
+  t.schedDates=(t.schedDates||[]).filter(x=>x!==d);
+  save();renderSchedList();renderCal();
+}
+function closeSchedModal(){
+  el('sched-modal').classList.remove('open');
+  schedTaskId=null;
+  if(schedFromEdit && editTaskId){
+    schedFromEdit=false;
+    // タスク編集モーダルに戻る（既に開いたまま or 再オープン）
+    el('task-edit-modal').classList.add('open');
+  } else {
+    schedFromEdit=false;
+  }
+}
+function openSchedFromEdit(){
+  const id=editTaskId;
+  if(!id)return;
+  // 編集モーダルは開いたまま、schedモーダルを上に重ねる
+  openSchedModal(id, true); // fromEdit=true
+}
+
+// ── TAB ────────────────────────────────────────
+function showTab(tab){
+  currentTab=tab;
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['tasks','week','cal'][i]===tab));
+  el('pg-tasks').style.display=tab==='tasks'?'block':'none';
+  el('pg-week').style.display=tab==='week'?'block':'none';
+  el('pg-cal').style.display=tab==='cal'?'block':'none';
+  // ボトムナビのアクティブ状態
+  ['tasks','week','cal'].forEach(t=>{
+    const btn=el('bn-'+t);
+    if(btn)btn.style.color=t===tab?'var(--teal)':'var(--muted)';
+  });
+  if(tab==='week'){renderWeek();}
+  if(tab==='cal'){renderCal();}
+}
+
+// ── INIT ───────────────────────────────────────
+function initTimeSelects(...ids){
+  ids.forEach(id=>{
+    const sel=el(id);
+    if(sel.options.length>1)return; // 既に初期化済み
+    SLOTS.forEach(s=>sel.add(new Option(s,s)));
+  });
+}
+// フォームの時間セレクトを起動時に初期化
+function initFormTimeSelects(){
+  initTimeSelects('ntime-s','ntime-e');
+}
+load();
+renderTasks();
+renderBird();
+// 初期表示
+el('pg-tasks').style.display='block';
+el('pg-week').style.display='none';
+el('pg-cal').style.display='none';
+el('ev-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeEv();});
+
+// スマホ判定
+function checkMobile(){
+  const isMobile=window.innerWidth<=600;
+  const bn=el('bottom-nav');
+  const navTabs=document.querySelector('.nav-tabs');
+  if(bn){bn.style.display=isMobile?'flex':'none';}
+  if(navTabs){navTabs.style.display=isMobile?'none':'flex';}
+}
+checkMobile();
+window.addEventListener('resize',checkMobile);
+el('sched-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeSchedModal();});
+el('task-edit-modal').addEventListener('click',e=>{if(e.target===e.currentTarget)closeTaskEdit();});
+initFormTimeSelects();
+setInterval(()=>{if(currentTab==='week')renderWeek();},30000);
+</script>
+</body>
+</html>
